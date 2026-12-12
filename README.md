@@ -73,13 +73,9 @@ on a separate branch and fast-forwarding `master` from upstream). See the
 [discussion in #1740](https://github.com/nvim-lua/kickstart.nvim/issues/1740)
 for the tradeoffs between the two approaches.
 
-> [!NOTE]
-> Your fork's URL is:
-> `https://github.com/blwarren/kickstart.nvim.git`
-
-This fork tracks `nvim-pack-lock.json` for the built-in plugin manager.
-The retained `lazy-lock.json` records the previous lazy.nvim plugin versions;
-`vim.pack` does not use it. Start Neovim to generate the new lockfile.
+In this fork, `main` is the default branch and holds the personal configuration.
+Keep `master` identical to `nvim-lua/kickstart.nvim` by fast-forwarding it
+from `upstream/master`, then merge `master` into `main` for upstream updates.
 
 #### Clone kickstart.nvim
 
@@ -118,10 +114,25 @@ Start Neovim
 nvim
 ```
 
-That's it! `vim.pack` will install all the plugins from your config. Use
-`:lua vim.pack.update(nil, { offline = true })` to inspect plugin state and
-`:lua vim.pack.update()` to fetch updates (`:write` applies updates, `:quit`
-cancels them).
+`vim.pack` installs the revisions tracked in `nvim-pack-lock.json` on a fresh
+machine. To sync an existing installation after pulling a changed lockfile,
+restart Neovim and run `:lua vim.pack.update(nil, { target = 'lockfile' })`.
+Review the changes and use `:write` to apply them or `:quit` to cancel.
+
+#### Maintaining the plugin lockfile
+
+Run these checks from the checkout root with the GitHub CLI (`gh`) signed in.
+New revisions, including Git submodules, need at least 168 hours of published
+history. The check skips unchanged pins and rejects revisions without a
+matching timestamp in the repository's 100 most recent GitHub activities.
+
+1. Start with a clean lockfile or save a copy before making changes.
+2. Preview updates with `:lua vim.pack.update()`. Before adding a plugin or
+   accepting an update, run `nvim -l scripts/check-plugins.lua OWNER/REPO SHA`
+   with its full proposed commit SHA. Apply only revisions that pass.
+3. Before committing, run `nvim -l scripts/check-plugins.lua` to check all
+   changes against `HEAD`. To compare with a saved lockfile instead, pass
+   its path as the only argument.
 
 #### Read The Friendly Documentation
 
